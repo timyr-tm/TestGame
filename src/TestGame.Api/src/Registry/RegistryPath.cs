@@ -5,56 +5,100 @@ using System.Text.RegularExpressions;
 
 namespace TestGame.Api.Registry;
 
-public partial class RegistryPath:
+public sealed partial class RegistryPath:
     IEquatable<RegistryPath>,
     IParsable<RegistryPath>,
     IEqualityOperators<RegistryPath, RegistryPath, bool>,
     IDivisionOperators<RegistryPath, string, RegistryPath>,
     IDivisionOperators<RegistryPath, IEnumerable<string>, RegistryPath>
 {
-    [GeneratedRegex(@"^[\S-[:/]]+$", RegexOptions.Singleline | RegexOptions.Compiled)]
-    private static partial Regex PathItemMatch { get; }
-    
-    [GeneratedRegex(@"^(?'Namespace'[\S-[:/]]+):(?:(?'Item'[\S-[:/]]+)/?)+$", RegexOptions.Singleline | RegexOptions.Compiled)]
-    private static partial Regex FullPathMatch { get; }
+    [GeneratedRegex(@"^(?:/?([\S-[/:]]+)/?)+$", RegexOptions.Singleline)]
+    private static partial Regex PathItemsMatch { get; }
+	
+	[GeneratedRegex(@"^[\S-[/:]]+$", RegexOptions.Singleline)]
+	private static partial Regex PathNamespaceMatch { get; }
 
-    public string Namespace { get; }
-    public IImmutableList<string> Items { get; }
+	[GeneratedRegex(@"^(?'Namespace'\S+):(?'Items'\S+)$", RegexOptions.Singleline)]
+	private static partial Regex FullPathMatch { get; }
+	
+	public readonly string Namespace;
+	public readonly IImmutableList<string> Items;
 
-    private RegistryPath(string @namespace, IImmutableList<string> items, bool @checked) {
-        if (@checked && !PathItemMatch.IsMatch(@namespace))
-            throw new ArgumentException("", nameof(@namespace));
-        if (@checked && items.Count >= 1 && items.Any(item => !PathItemMatch.IsMatch(item)))
-            throw new ArgumentException("", nameof(@namespace));
-        Namespace = @namespace;
-        Items = items;
-    }
+    private RegistryPath(string @namespace, IImmutableList<string> items) {
+		Namespace = @namespace;
+		Items = items;
+	}
 
-    public RegistryPath(string @namespace, params IEnumerable<string> items):
-        this(@namespace, items.ToImmutableList(), true) { }
+	public RegistryPath(string @namespace, params IEnumerable<string> items) {
+		if (!PathNamespaceMatch.IsMatch(@namespace))
+			throw new ArgumentException("Namespace has an invalid format.", nameof(@namespace));
 
-    private static RegistryPath? TryParse(string? str) {
-        if (string.IsNullOrWhiteSpace(str))
-            return null;
-        Match match = FullPathMatch.Match(str);
-        if (!match.Success)
-            return null;
-        return new RegistryPath(
-            match.Groups["Namespace"].Value,
-            match.Groups["Item"].Captures
-                .Select(capture => capture.Value)
-                .ToImmutableList(),
-            false
-        );
-    }
+		Namespace = @namespace;
+		Items = ParseItems(items)
+			?? throw new ArgumentException("One or more path elements have an invalid format.", nameof(items));
+	}
 
-    public static RegistryPath Parse(string str, IFormatProvider? provider)
-        => TryParse(str) ?? throw new FormatException();
+	private static ImmutableList<string>? ParseItems(IEnumerable<string> items) {
+		ImmutableList<string>.Builder builder = ImmutableList.CreateBuilder<string>();
+		foreach (string item in items) {
+			Match match = PathItemsMatch.Match(item);
+			if (!match.Success)
+				return null;
+			builder.AddRange(
+				match.Groups[1].Captures
+					.Select(capture => capture.Value)
+			);
+		}
+		return builder.Count != 0
+			? builder.ToImmutable()
+			: null;
+	}
+
+	private static ImmutableList<string>? ParseItems(string items) {
+		Match match = PathItemsMatch.Match(items);
+		if (!match.Success)
+			return null;
+		return match.Groups[1].Captures
+			.Select(capture => capture.Value)
+			.ToImmutableList();
+	}
+
+	public static RegistryPath Parse(string str, IFormatProvider? provider) {
+		Match match = FullPathMatch.Match(str);
+		if (!match.Success)
+			throw new FormatException("String has an invalid structure.");
+		
+		string @namespace = match.Groups["Namespace"].Value;
+		if (!PathNamespaceMatch.IsMatch(@namespace))
+			throw new FormatException("Namespace has an invalid format.");
+
+		IImmutableList<string> items = ParseItems(match.Groups["Items"].Value)
+			?? throw new FormatException("One or more path elements have an invalid format.");
+		
+		return new(@namespace, items);
+	}
 
     public static bool TryParse([NotNullWhen(true)] string? str, IFormatProvider? provider, [MaybeNullWhen(false)] out RegistryPath result) {
-        result = TryParse(str);
-        return result is not null;
-    }
+		result = null;
+		
+		if (str is null)
+			return false;
+		
+		Match match = FullPathMatch.Match(str);
+		if (!match.Success)
+			return false;
+		
+		string @namespace = match.Groups["Namespace"].Value;
+		if (!PathNamespaceMatch.IsMatch(@namespace))
+			return false;
+		
+		IImmutableList<string>? items = ParseItems(match.Groups["Items"].Value);
+		if (items is null)
+			return false;
+		
+		result = new(@namespace, items);
+		return true;
+	}
 
     public override string ToString()
         => string.Concat(Namespace, ':', string.Join('/', Items));
@@ -76,14 +120,22 @@ public partial class RegistryPath:
     }
 
     public static bool operator ==(RegistryPath? self, RegistryPath? other)
-        => self is not null && self.Equals(other);
+        => ReferenceEquals(self, other) || self is not null && self.Equals(other);
 
     public static bool operator !=(RegistryPath? self, RegistryPath? other)
-        => self is null || !self.Equals(other);
+        => !(self == other);
 
-    public static RegistryPath operator /(RegistryPath self, string item)
-        => new(self.Namespace, self.Items.Add(item));
+    public static RegistryPath operator /(RegistryPath self, string items) => new(
+		self.Namespace, self.Items.AddRange(
+			ParseItems(items) ?? throw new ArgumentException("One or more path elements have an invalid format.", nameof(items))
+		)
+	);
 
-    public static RegistryPath operator /(RegistryPath self, IEnumerable<string> items)
-        => new(self.Namespace, self.Items.AddRange(items));
+    public static RegistryPath operator /(RegistryPath self, IEnumerable<string> items) => new(
+		self.Namespace, self.Items.AddRange(
+			ParseItems(items) ?? throw new ArgumentException("One or more path elements have an invalid format.", nameof(items))
+		)
+	);
+
+	public static implicit operator string(RegistryPath self) => self.ToString();
 }
