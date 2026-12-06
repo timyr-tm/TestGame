@@ -35,9 +35,10 @@ public readonly record struct Vector2I(int X, int Y):
 	};
 
 	public int CompareTo(Vector2I other) {
-		if (this < other)
-			return -1;
-		return this > other ? 1 : 0;
+		int xCompare = X.CompareTo(other.X);
+		return xCompare != 0
+			? xCompare
+			: Y.CompareTo(other.Y);
 	}
 
 	public static Vector2I Abs(Vector2I value) => new(int.Abs(value.X), int.Abs(value.Y));

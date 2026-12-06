@@ -38,9 +38,14 @@ public readonly record struct Vector3F(float X, float Y, float Z):
 	};
 
 	public int CompareTo(Vector3F other) {
-		if (this < other)
-			return -1;
-		return this > other ? 1 : 0;
+		int xCompare = X.CompareTo(other.X);
+		if (xCompare != 0)
+			return xCompare;
+		
+		int yCompare = Y.CompareTo(other.Y);
+		return yCompare != 0
+			? yCompare
+			: Z.CompareTo(other.Z);
 	}
 
 	public static Vector3F Round(Vector3F vector, int digits = 0, MidpointRounding mode = MidpointRounding.ToEven) => new(

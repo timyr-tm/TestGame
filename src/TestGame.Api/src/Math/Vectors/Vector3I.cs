@@ -38,9 +38,14 @@ public readonly record struct Vector3I(int X, int Y, int Z):
 	};
 
 	public int CompareTo(Vector3I other) {
-		if (this < other)
-			return -1;
-		return this > other ? 1 : 0;
+		int xCompare = X.CompareTo(other.X);
+		if (xCompare != 0)
+			return xCompare;
+	
+		int yCompare = Y.CompareTo(other.Y);
+		return yCompare != 0
+			? yCompare
+			: Z.CompareTo(other.Z);
 	}
 
 	public static Vector3I Abs(Vector3I value) => new(

@@ -35,9 +35,10 @@ public readonly record struct Vector2F(float X, float Y):
 	};
 
 	public int CompareTo(Vector2F other) {
-		if (this < other)
-			return -1;
-		return this > other ? 1 : 0;
+		int xCompare = X.CompareTo(other.X);
+		return xCompare != 0
+			? xCompare
+			: Y.CompareTo(other.Y);
 	}
 
 	public static Vector2F Round(Vector2F vector, int digits = 0, MidpointRounding mode = MidpointRounding.ToEven) => new(
