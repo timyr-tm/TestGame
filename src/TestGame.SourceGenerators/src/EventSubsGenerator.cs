@@ -19,7 +19,7 @@ public class EventSubsGenerator: IIncrementalGenerator {
 		"Invalid handler modifiers",
 		"Handler method must have static async modifiers",
 		"Usage",
-		DiagnosticSeverity.Warning,
+		DiagnosticSeverity.Error,
 		true
 	);
 
@@ -28,7 +28,7 @@ public class EventSubsGenerator: IIncrementalGenerator {
         "Invalid handler return type",
         $"Handler method must return {TaskType}",
         "Usage",
-        DiagnosticSeverity.Warning,
+        DiagnosticSeverity.Error,
         true
     );
         
@@ -37,7 +37,7 @@ public class EventSubsGenerator: IIncrementalGenerator {
         "Invalid handler parameters",
         $"Handler method must have one parameter implementing {EventType}",
         "Usage",
-        DiagnosticSeverity.Warning,
+        DiagnosticSeverity.Error,
         true
     );
 
