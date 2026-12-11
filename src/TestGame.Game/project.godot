@@ -8,6 +8,7 @@ config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 [autoload]
 LoggingSetup="*uid://b2y36fvqxrfoc"
 EventBus="*uid://b3llbrh147ll2"
+Registrations="*uid://dq7r25fqec5fr"
 
 [debug]
 file_logging/enable_file_logging.pc=false
