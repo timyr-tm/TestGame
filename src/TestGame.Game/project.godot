@@ -3,7 +3,7 @@ config_version=5
 [application]
 config/name="TestGame.Game"
 run/main_scene="res://src/Main.tscn"
-config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
+config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
 
 [autoload]
 LoggingSetup="*uid://b2y36fvqxrfoc"
