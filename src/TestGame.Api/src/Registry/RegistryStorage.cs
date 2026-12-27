@@ -13,7 +13,7 @@ public sealed class RegistryStorage<T>(RegistryType<T> type, string @namespace) 
         => _register is not null;
 
     public Registration<TK> Register<TK>(string name, Func<RegistryPath, TK> factory) where TK: class, T {
-        RegistryPath path = new(@namespace, name);
+        RegistryPath path = new(@namespace, Type.ToString(), name);
         _factories[path] = () => factory(path);
         return new(path, () => (TK?) _register?.GetValueOrDefault(path));
     }

@@ -35,6 +35,12 @@ public sealed partial class Registrations: Node {
 
         _registries = registries.ToFrozenDictionary();
     }
+
+    public IReadOnlyDictionary<RegistryPath, T>? GetRegistrations<T>(RegistryType<T> type) {
+        if (!_registries.TryGetValue(type.ToString(), out object? value))
+            return null;
+        return (IReadOnlyDictionary<RegistryPath, T>?) value;
+    }
     
     private class RegistrationStorageEventImpl(Dictionary<string, object> dictionary): RegistrationStorageEvent {
         public override void Register<T>(RegistryType<T> type) {
@@ -46,13 +52,11 @@ public sealed partial class Registrations: Node {
     private class RegistrationEventImp(IDictionary<string, object> registries): RegistrationEvent {
         protected override IDictionary<string, object> Registers => registries;
         
-        
-        
         protected override void Register<T>(RegistryType<T> type, IReadOnlyDictionary<RegistryPath, Func<T>> factories) {
             IDictionary<RegistryPath, T> r = (IDictionary<RegistryPath, T>) Registers[type.ToString()];
             foreach ((RegistryPath path, Func<T> factory) in factories) {
                 r[path] = factory();
-                Logger.Debug("Registration: {Type} / {Path}", type, path);
+                Logger.Debug("Registration: {Path}", path);
             }
         }
     }
