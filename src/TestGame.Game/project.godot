@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="TestGame.Game"
-run/main_scene="res://src/Main.tscn"
+run/main_scene="uid://tp5h74g5vgqt"
 config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
 
 [autoload]
