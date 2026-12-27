@@ -4,4 +4,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <RepositoryUrl>https://github.com/timyr-tm/TestGame/tree/main/src/TestGame.Api</RepositoryUrl>
     </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\TestGame.SourceGenerators\TestGame.SourceGenerators.csproj" OutputItemType="Analyzer" PrivateAssets="false" />
+    </ItemGroup>
 </Project>
