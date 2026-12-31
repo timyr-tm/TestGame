@@ -1,4 +1,4 @@
-namespace TestGame.Api.Render.Canvas;
+namespace TestGame.Api.Client.Render.Canvas;
 
 public class CanvasLayer(int zIndex) {
 	public readonly int ZIndex = zIndex;

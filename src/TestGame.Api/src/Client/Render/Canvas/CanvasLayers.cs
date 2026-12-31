@@ -2,7 +2,7 @@ using TestGame.Api.Event;
 using TestGame.Api.Event.Registry;
 using TestGame.Api.Registry;
 
-namespace TestGame.Api.Render.Canvas;
+namespace TestGame.Api.Client.Render.Canvas;
 
 public static class CanvasLayers {
     public static readonly RegistryStorage<CanvasLayer> CanvasLayersStorage = new(RegistryTypes.RenderLayer, "main");

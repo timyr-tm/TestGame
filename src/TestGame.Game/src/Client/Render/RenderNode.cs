@@ -3,9 +3,9 @@ using Godot;
 using Serilog;
 using TestGame.Api.Registry;
 using TestGame.Game.Registry;
-using CanvasLayer = TestGame.Api.Render.Canvas.CanvasLayer;
+using CanvasLayer = TestGame.Api.Client.Render.Canvas.CanvasLayer;
 
-namespace TestGame.Game.Render;
+namespace TestGame.Game.Client.Render;
 
 public sealed partial class RenderNode: Node {
     // ReSharper disable once NullableWarningSuppressionIsUsed

@@ -1,7 +1,7 @@
 using TestGame.Api.Math;
 using TestGame.Api.Math.Vectors;
 
-namespace TestGame.Api.Render.Canvas;
+namespace TestGame.Api.Client.Render.Canvas;
 
 public abstract class CanvasRenderContext {
     public void DrawItem(ICanvasItem item) => item.Draw(this);

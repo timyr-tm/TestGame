@@ -1,6 +1,6 @@
 using TestGame.Api.Event;
 using TestGame.Api.Event.Registry;
-using TestGame.Api.Render.Canvas;
+using TestGame.Api.Client.Render.Canvas;
 
 namespace TestGame.Api.Registry;
 

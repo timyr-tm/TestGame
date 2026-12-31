@@ -1,12 +1,12 @@
 using Godot;
 using TestGame.Api.Math.Vectors;
-using TestGame.Api.Render.Canvas;
+using TestGame.Api.Client.Render.Canvas;
 using TestGame.Game.Math;
 using Color = TestGame.Api.Math.Color;
 
-namespace TestGame.Game.Render;
+namespace TestGame.Game.Client.Render;
 
-using CanvasLayer = Api.Render.Canvas.CanvasLayer;
+using CanvasLayer = Api.Client.Render.Canvas.CanvasLayer;
 
 public sealed partial class CanvasLayerNode(Rid canvas, CanvasLayer layer): Node {
     public readonly CanvasLayer Layer = layer;
