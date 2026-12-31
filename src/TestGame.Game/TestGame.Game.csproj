@@ -3,12 +3,28 @@
         <TargetFramework>net11.0</TargetFramework>
         <RepositoryUrl>https://github.com/timyr-tm/TestGame/tree/main/src/TestGame.Game</RepositoryUrl>
     </PropertyGroup>
+    
+    <PropertyGroup Condition="$([System.String]::Copy('$(Configuration)').StartsWith('Export'))">
+        <IsExporting>true</IsExporting>
+        <GeneratedPropsDir>$(GodotProjectDir).godot/exported/generated/</GeneratedPropsDir>
+    </PropertyGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\TestGame.Api\TestGame.Api.csproj" />
-        <ProjectReference Include="..\TestGame.SourceGenerators\TestGame.SourceGenerators.csproj" OutputItemType="Analyzer" PrivateAssets="false" />
-
         <PackageReference Include="Serilog" Version="4.4.2" />
         <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
     </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../TestGame.Api/TestGame.Api.csproj" />
+        <ProjectReference Include="../TestGame.SourceGenerators/TestGame.SourceGenerators.csproj" OutputItemType="Analyzer" PrivateAssets="false" />
+    </ItemGroup>
+    
+    <ItemGroup>
+        <Compile Condition="'$(IsExporting)' == 'true'" Remove="./addons/**/*" />
+    </ItemGroup>
+    
+    <Import
+        Condition="'$(IsExportConfig)' == 'true' and Exists('$(GeneratedPropsDir)')"
+        Project="$(GeneratedPropsDir)*.props"
+    />
 </Project>

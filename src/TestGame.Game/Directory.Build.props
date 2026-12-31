@@ -1,0 +1,8 @@
+<Project>
+    <Import Project="../../Directory.Build.props" />
+    
+    <PropertyGroup>
+        <BaseIntermediateOutputPath>$(IntermediateOutputPath)</BaseIntermediateOutputPath>
+        <MSBuildProjectExtensionsPath>$(IntermediateOutputPath)</MSBuildProjectExtensionsPath>
+    </PropertyGroup>
+</Project>
